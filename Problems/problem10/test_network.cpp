@@ -199,16 +199,49 @@ TEST_CASE("Network: Test overriding and dynamic binding", "[network]")
 
 // Uncomment these partial test cases when you are ready to test the dividers.
 
-// TEST_CASE("Network: Test VoltageDivider", "[network]")
-// {
-//   double voltage = 5.0;
-//   const int num = 2;
-//   double res[num] = {200, 400};
-//   VoltageDivider div(voltage, res, num);
+TEST_CASE("Network: Test VoltageDivider", "[network]")
+{
+    double voltage = 5.0;
+    const int num = 2;
+    double res[num] = {200, 400};
 
-//   // TODO
-// }
+    VoltageDivider div(voltage, res, num);
 
+    REQUIRE(div.get_num_resistors() == 2);
+    REQUIRE(compare_double(div.get_source_voltage(), 5.0));
+
+    REQUIRE(compare_double(div.get_resistance(0), 200));
+    REQUIRE(compare_double(div.get_resistance(1), 400));
+
+    REQUIRE(compare_double(div.get_loop_current(), 5.0 / 600));
+
+    REQUIRE(compare_double(div.get_resistor_voltage(0), 5.0 / 3));
+    REQUIRE(compare_double(div.get_resistor_voltage(1), 10.0 / 3));
+
+    REQUIRE(compare_double(div.get_node_voltage(0), 0));
+    REQUIRE(compare_double(div.get_node_voltage(1), 5.0));
+    REQUIRE(compare_double(div.get_node_voltage(2), 10.0 / 3));
+
+    div.set_source_voltage(10.0);
+
+    REQUIRE(compare_double(div.get_source_voltage(), 10.0));
+    REQUIRE(compare_double(div.get_loop_current(), 10.0 / 600));
+
+    div.set_resistance(0, 300);
+
+    REQUIRE(compare_double(div.get_resistance(0), 300));
+    REQUIRE(compare_double(div.get_loop_current(), 10.0 / 700));
+
+    REQUIRE_THROWS_AS(div.get_resistance(-1), std::out_of_range);
+    REQUIRE_THROWS_AS(div.get_resistance(2), std::out_of_range);
+    REQUIRE_THROWS_AS(div.get_resistor_voltage(2), std::out_of_range);
+
+    REQUIRE_THROWS_AS(div.set_resistance(-1, 100), std::out_of_range);
+    REQUIRE_THROWS_AS(div.set_resistance(2, 100), std::out_of_range);
+    REQUIRE_THROWS_AS(div.set_resistance(0, -100), std::invalid_argument);
+
+    REQUIRE_THROWS_AS(VoltageDivider(5.0, res, 0), std::invalid_argument);
+}
 // TEST_CASE("Network: Test CurrentDivider", "[network]")
 // {
 //   double current = 0.006;
@@ -218,3 +251,4 @@ TEST_CASE("Network: Test overriding and dynamic binding", "[network]")
 
 //   // TODO
 // }
+
