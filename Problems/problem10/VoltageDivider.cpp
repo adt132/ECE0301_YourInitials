@@ -43,7 +43,14 @@ void VoltageDivider::update_node_voltages()
     set_node_voltage(0, 0);
     set_node_voltage(1, get_source_voltage());
 
-    double current = get_loop_current();
+    double total_resistance = 0;
+
+    for (int i = 0; i < num_resistors; i++)
+    {
+        total_resistance += get_resistance(i);
+    }
+
+    double current = get_source_voltage() / total_resistance;
 
     for (int i = 0; i < num_resistors - 1; i++)
     {
