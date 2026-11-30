@@ -242,13 +242,59 @@ TEST_CASE("Network: Test VoltageDivider", "[network]")
 
     REQUIRE_THROWS_AS(VoltageDivider(5.0, res, 0), std::invalid_argument);
 }
-// TEST_CASE("Network: Test CurrentDivider", "[network]")
-// {
-//   double current = 0.006;
-//   const int num = 2;
-//   double res[num] = {15000, 75000};
-//   CurrentDivider div(current, res, num);
 
-//   // TODO
-// }
+TEST_CASE("Network: Test CurrentDivider", "[network]")
+{
+    double current = 0.006;
+    const int num = 2;
+    double res[num] = {15000, 75000};
+
+    CurrentDivider div(current, res, num);
+
+    REQUIRE(div.get_num_resistors() == 2);
+    REQUIRE(compare_double(div.get_source_current(), 0.006));
+
+    REQUIRE(compare_double(div.get_resistance(0), 15000));
+    REQUIRE(compare_double(div.get_resistance(1), 75000));
+
+    REQUIRE(compare_double(div.get_resistor_voltage(), 75));
+
+    REQUIRE(compare_double(div.get_resistor_current(0), 75.0 / 15000));
+    REQUIRE(compare_double(div.get_resistor_current(1), 75.0 / 75000));
+
+    REQUIRE(compare_double(div.get_node_voltage(0), 0));
+    REQUIRE(compare_double(div.get_node_voltage(1), 75));
+
+    div.set_source_current(0.012);
+
+    REQUIRE(compare_double(div.get_source_current(), 0.012));
+    REQUIRE(compare_double(div.get_resistor_voltage(), 150));
+
+    REQUIRE(compare_double(div.get_resistor_current(0), 150.0 / 15000));
+    REQUIRE(compare_double(div.get_resistor_current(1), 150.0 / 75000));
+
+    div.set_resistance(0, 30000);
+
+    REQUIRE(compare_double(div.get_resistance(0), 30000));
+
+    REQUIRE(compare_double(div.get_resistor_voltage(),
+                           0.012 / (1.0 / 30000 + 1.0 / 75000)));
+
+    REQUIRE(compare_double(div.get_resistor_current(0),
+                           (0.012 / (1.0 / 30000 + 1.0 / 75000)) / 30000));
+
+    REQUIRE(compare_double(div.get_resistor_current(1),
+                           (0.012 / (1.0 / 30000 + 1.0 / 75000)) / 75000));
+
+    REQUIRE_THROWS_AS(div.get_resistance(-1), std::out_of_range);
+    REQUIRE_THROWS_AS(div.get_resistance(2), std::out_of_range);
+    REQUIRE_THROWS_AS(div.get_resistor_current(-1), std::out_of_range);
+    REQUIRE_THROWS_AS(div.get_resistor_current(2), std::out_of_range);
+
+    REQUIRE_THROWS_AS(div.set_resistance(-1, 100), std::out_of_range);
+    REQUIRE_THROWS_AS(div.set_resistance(2, 100), std::out_of_range);
+    REQUIRE_THROWS_AS(div.set_resistance(0, -100), std::invalid_argument);
+
+    REQUIRE_THROWS_AS(CurrentDivider(0.006, res, 0), std::invalid_argument);
+}
 
