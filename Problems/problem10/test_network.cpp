@@ -298,3 +298,46 @@ TEST_CASE("Network: Test CurrentDivider", "[network]")
     REQUIRE_THROWS_AS(CurrentDivider(0.006, res, 0), std::invalid_argument);
 }
 
+TEST_CASE("Network: Test PracticalVsCircuit", "[network]")
+{
+    PracticalVsCircuit circuit(12.0, 2.0, 4.0);
+
+    REQUIRE(compare_double(circuit.get_source_voltage(), 8.0));
+    REQUIRE(compare_double(circuit.get_load_power(), 16.0));
+
+    circuit.set_load(6.0);
+
+    REQUIRE(compare_double(circuit.get_source_voltage(), 9.0));
+    REQUIRE(compare_double(circuit.get_load_power(), 13.5));
+
+    REQUIRE(circuit.maximum_power_transfer(2.0) == true);
+    REQUIRE(compare_double(circuit.get_source_voltage(), 6.0));
+    REQUIRE(compare_double(circuit.get_load_power(), 18.0));
+
+    REQUIRE(circuit.maximum_power_transfer(4.0) == false);
+
+    REQUIRE_THROWS_AS(circuit.set_load(-1.0), std::invalid_argument);
+    REQUIRE_THROWS_AS(circuit.maximum_power_transfer(-1.0), std::invalid_argument);
+    REQUIRE_THROWS_AS(PracticalVsCircuit(12.0, -2.0, 4.0), std::invalid_argument);
+    REQUIRE_THROWS_AS(PracticalVsCircuit(12.0, 2.0, -4.0), std::invalid_argument);
+
+    VoltageDivider *ptr = new PracticalVsCircuit(12.0, 2.0, 4.0);
+
+    REQUIRE(compare_double(ptr->get_source_voltage(), 8.0));
+    REQUIRE(compare_double(ptr->VoltageDivider::get_source_voltage(), 12.0));
+
+    Network *network_ptr = new PracticalVsCircuit(12.0, 2.0, 4.0);
+
+    REQUIRE(compare_double(network_ptr->get_node_voltage(2), 8.0));
+
+    delete ptr;
+    delete network_ptr;
+
+    Resistor resistor(100.0);
+
+    Component &ref = resistor;
+    Component *component_ptr = &resistor;
+
+    REQUIRE_THROWS_AS(ref.set_value(-1.0), std::invalid_argument);
+    REQUIRE_THROWS_AS(component_ptr->set_value(-1.0), std::invalid_argument);
+}
