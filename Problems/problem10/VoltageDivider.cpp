@@ -41,9 +41,9 @@ VoltageDivider::VoltageDivider(double v, double res[], int num_res)
 void VoltageDivider::update_node_voltages()
 {
     double vs = get_component_value(0);
-    
+
     set_node_voltage(0, 0);
-    set_node_voltage(1, get_source_voltage());
+    set_node_voltage(1, vs);
 
     double total_resistance = 0;
 
