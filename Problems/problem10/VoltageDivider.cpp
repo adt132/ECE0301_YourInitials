@@ -52,7 +52,7 @@ void VoltageDivider::update_node_voltages()
         total_resistance += get_resistance(i);
     }
 
-    double current = get_source_voltage() / total_resistance;
+    double current = vs / total_resistance;
 
     for (int i = 0; i < num_resistors - 1; i++)
     {
