@@ -341,3 +341,30 @@ TEST_CASE("Network: Test PracticalVsCircuit", "[network]")
     REQUIRE_THROWS_AS(ref.set_value(-1.0), std::invalid_argument);
     REQUIRE_THROWS_AS(component_ptr->set_value(-1.0), std::invalid_argument);
 }
+
+TEST_CASE("Checkoff 2", "[network]")
+{
+  double res3[3] = {2000, 3000, 6000};
+  double res4[4] = {2000, 3000, 6000, 1000};
+  double curr = 0.012;
+ 
+  int num1 = 3;
+  int num2 = 4;
+
+  CurrentDivider original(curr, res3, num1);
+  CurrentDivider added1(curr, res4, num2);
+
+  double total1;
+  double total2;
+
+  for (int i = 0; i <= 2; i++)
+  {
+    REQUIRE_FALSE(compare_double(original.get_resistor_current(i), added1.get_resistor_current(i)));
+    total1 += added1.get_resistor_current(i);
+    total2 += original.get_resistor_current(i);
+  }
+  REQUIRE(compare_double(total2, 0.012));
+  REQUIRE_FALSE(compare_double(total1, 0.012));
+  REQUIRE(original.get_component_voltage(1) > added1.get_component_voltage(1));
+
+}
