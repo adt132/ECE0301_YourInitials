@@ -11,7 +11,7 @@
 #include "Simulator.hpp"
 
 // Provided test cases, in the order of the milestones: each group passes once that step is done.
-// hello
+// hello again
 // im gonna bomb the 301 final
 // Milestone 1: Grid template
 TEST_CASE("Simulator: Test Grid with ints", "[simulator]")
