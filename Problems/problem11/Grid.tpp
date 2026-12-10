@@ -112,7 +112,7 @@ void Grid<T>::resize(int new_size)
   clear();
 
   // Allocate the new array of pointers, then swap it in.
-  t **new_grid = new T *[new_size * new_size];
+  T **new_grid = new T *[new_size * new_size];
   for (int i = 0; i < new_size * new_size; i++)
   {
     new_grid[i] = nullptr;
