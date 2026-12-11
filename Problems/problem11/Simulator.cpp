@@ -36,9 +36,13 @@ void Simulator::update_acorn(Location loc)
   // TODO
   Acorn* acorn = static_cast<Acorn*>(simgrid.get_cell(loc));
 
+    acorn->energize(0);
+
     if (acorn->can_act())
     {
-        for (int i = 0; i < Acorn::MOVES; i++)
+        bool grew = false;
+
+        for (int i = 0; i < Acorn::MOVES && !grew; i++)
         {
             Location newloc = loc_from_direction(loc, acorn->action());
 
@@ -48,14 +52,14 @@ void Simulator::update_acorn(Location loc)
             {
                 simgrid.set_cell(newloc, new Acorn());
                 acorn->act();
-                break;
+                grew = true;
             }
-
-            acorn->next_action();
+            else
+            {
+                acorn->next_action();
+            }
         }
     }
-
-    acorn->energize(0);
 }
 
 void Simulator::update_squirrel(Location loc)
