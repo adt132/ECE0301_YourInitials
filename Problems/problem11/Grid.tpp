@@ -76,7 +76,7 @@ bool Grid<T>::move(Location from, Location to)
   {
     throw std::out_of_range("Grid index out of bounds");
   }
-  if (get_cell(to) != nullptr)
+  if (get_cell(to) != nullptr || get_cell(from) == nullptr)
   {
     return false;
   }

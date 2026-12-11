@@ -441,3 +441,160 @@ TEST_CASE("Simulator: the whole park", "[simulator]")
 }
 
 // TODO: Your test cases here (Section 5 of the problem statement)
+
+TEST_CASE("My Grid tests", "[simulator]")
+{
+    Grid<int> g(3);
+
+    REQUIRE(g.get_size() == 3);
+
+    REQUIRE(g.get_cell(Location{0, 0}) == nullptr);
+
+    g.set_cell(Location{1, 1}, new int(42));
+    REQUIRE(*g.get_cell(Location{1, 1}) == 42);
+
+    REQUIRE(g.move(Location{1, 1}, Location{2, 2}));
+    REQUIRE(g.get_cell(Location{1, 1}) == nullptr);
+    REQUIRE(*g.get_cell(Location{2, 2}) == 42);
+
+    g.set_cell(Location{0, 0}, new int(10));
+    REQUIRE_FALSE(g.move(Location{2, 2}, Location{0, 0}));
+
+    REQUIRE_FALSE(g.move(Location{1, 0}, Location{2, 0}));
+
+    REQUIRE_THROWS_AS(g.get_cell(Location{3, 0}), std::out_of_range);
+
+    g.clear();
+    REQUIRE(g.get_cell(Location{0, 0}) == nullptr);
+    REQUIRE(g.get_cell(Location{2, 2}) == nullptr);
+
+    REQUIRE_THROWS_AS(Grid<int>(0), std::invalid_argument);
+}
+
+TEST_CASE("My Acorn tests", "[simulator]")
+{
+    Acorn a;
+
+    REQUIRE(a.get_type() == ACORN);
+    REQUIRE(a.get_energy() == 5);
+    REQUIRE(a.action() == LEFT);
+
+    REQUIRE_FALSE(a.can_act());
+
+    a.energize(10);
+    REQUIRE(a.get_energy() == 20);
+    REQUIRE(a.can_act());
+
+    REQUIRE(a.act());
+    REQUIRE(a.get_energy() == 0);
+    REQUIRE(a.action() == UP);
+
+    REQUIRE_FALSE(a.act());
+
+    REQUIRE(a.next_action() == RIGHT);
+    REQUIRE(a.next_action() == DOWN);
+    REQUIRE(a.next_action() == LEFT);
+
+    Acorn b(50);
+    REQUIRE(b.get_energy() == 50);
+    REQUIRE(b.action() == LEFT);
+}
+
+TEST_CASE("My Squirrel tests", "[simulator]")
+{
+    Squirrel s;
+
+    REQUIRE(s.get_type() == SQUL);
+    REQUIRE(s.get_energy() == 20);
+    REQUIRE(s.action() == UP);
+
+    REQUIRE(s.act());
+    REQUIRE(s.get_energy() == 15);
+    REQUIRE(s.action() == LEFT);
+
+    REQUIRE(s.act());
+    REQUIRE(s.get_energy() == 10);
+    REQUIRE(s.action() == UP);
+
+    s.energize(10);
+    REQUIRE(s.get_energy() == 20);
+
+    Squirrel s2(3);
+    REQUIRE(s2.get_energy() == 3);
+    REQUIRE(s2.can_act());
+
+    REQUIRE(s2.act());
+    REQUIRE(s2.get_energy() == 0);
+    REQUIRE_FALSE(s2.can_act());
+    REQUIRE_FALSE(s2.act());
+}
+
+TEST_CASE("My Fox tests", "[simulator]")
+{
+    Fox f;
+
+    REQUIRE(f.get_type() == FOX);
+    REQUIRE(f.get_energy() == 49);
+    REQUIRE(f.action() == UP);
+
+    REQUIRE(f.act());
+    REQUIRE(f.get_energy() == 42);
+    REQUIRE(f.action() == UP);
+
+    REQUIRE(f.act());
+    REQUIRE(f.action() == UP);
+
+    REQUIRE(f.act());
+    REQUIRE(f.action() == LEFT);
+
+    REQUIRE(f.act());
+    REQUIRE(f.action() == UP);
+
+    f.energize(10);
+    REQUIRE(f.get_energy() == 31);
+
+    Fox f2(3);
+    REQUIRE(f2.get_energy() == 3);
+    REQUIRE(f2.can_act());
+
+    REQUIRE(f2.act());
+    REQUIRE(f2.get_energy() == 0);
+    REQUIRE_FALSE(f2.can_act());
+}
+
+TEST_CASE("My Simulator tests", "[simulator]")
+{
+    Simulator si(5);
+
+    REQUIRE(si.size() == 5);
+    REQUIRE(si.done());
+
+    REQUIRE(si.set(Location{2, 2}, ACORN));
+    REQUIRE(si.set(Location{3, 2}, SQUL));
+    REQUIRE(si.set(Location{4, 2}, FOX));
+
+    REQUIRE(si.get_type(Location{2, 2}) == ACORN);
+    REQUIRE(si.get_type(Location{3, 2}) == SQUL);
+    REQUIRE(si.get_type(Location{4, 2}) == FOX);
+
+    REQUIRE_FALSE(si.set(Location{2, 2}, FOX));
+
+    REQUIRE_FALSE(si.set(Location{0, 0}, NONE));
+
+    REQUIRE_FALSE(si.done());
+
+    REQUIRE_FALSE(si.energize(Location{0, 0}, 10));
+
+    REQUIRE(si.energize(Location{2, 2}, 40));
+
+    REQUIRE(si.remove(Location{3, 2}));
+    REQUIRE(si.get_type(Location{3, 2}) == NONE);
+
+    REQUIRE_FALSE(si.remove(Location{3, 2}));
+
+    si.clear();
+
+    REQUIRE(si.get_type(Location{2, 2}) == NONE);
+    REQUIRE(si.get_type(Location{4, 2}) == NONE);
+    REQUIRE(si.done());
+}
